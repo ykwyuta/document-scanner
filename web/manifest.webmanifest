@@ -1,0 +1,15 @@
+{
+  "name": "Document Scanner",
+  "short_name": "スキャナー",
+  "description": "スマートフォンのカメラで書類・ホワイトボード・本を撮影し、台形補正して JPG / PDF にします。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

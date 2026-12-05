@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="スマートフォンのカメラで書類・ホワイトボード・本を撮影し、台形補正して JPG / PDF にします。">
+  <title>Document Scanner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css?v=__BUILD_ID__">
+</head>
+<body>
+  <noscript>このアプリには JavaScript / WebAssembly が必要です。</noscript>
+
+  <header class="topbar">
+    <h1>Document Scanner</h1>
+    <span class="badge">端末内で処理</span>
+  </header>
+
+  <main>
+    <!-- ホーム -->
+    <section id="view-home" class="view">
+      <p class="lead">書類・ホワイトボード・本や雑誌を撮影して、<br>まっすぐに補正した JPG / PDF にします。</p>
+
+      <div class="seg" role="tablist">
+        <button id="mode-single" class="seg-btn on" role="tab">📄 1 枚撮影<small>JPG で保存</small></button>
+        <button id="mode-multi" class="seg-btn" role="tab">📚 連続撮影<small>PDF にまとめる</small></button>
+      </div>
+
+      <div class="home-buttons">
+        <button id="go-camera" class="big-btn primary">
+          <span class="icon">📷</span>
+          <span><b>カメラで撮影</b><small id="go-camera-sub">撮影 → 四隅を調整 → JPG</small></span>
+        </button>
+        <label class="big-btn file-btn">
+          <input type="file" id="file-input" accept="image/*" multiple>
+          <span class="icon">🖼️</span>
+          <span><b>画像を読み込む</b><small>撮影済みの写真を補正する</small></span>
+        </label>
+        <button id="go-pages" class="big-btn" hidden>
+          <span class="icon">📚</span>
+          <span><b id="go-pages-label">撮影済みのページ</b><small>確認・並べ替え・PDF 保存</small></span>
+        </button>
+      </div>
+
+      <details class="card settings">
+        <summary>⚙️ 設定</summary>
+        <div class="options">
+          <label>補正 (フィルタ) の初期値
+            <select id="opt-filter">
+              <option value="color" selected>くっきり (照明ムラ除去・地を白く)</option>
+              <option value="original">元の色</option>
+              <option value="gray">グレー</option>
+              <option value="bw">白黒 (文字だけの書類向け・PDF が小さい)</option>
+            </select>
+          </label>
+          <label>画質
+            <select id="opt-quality">
+              <option value="std" selected>標準 (長辺 2000px)</option>
+              <option value="high">高画質 (長辺 3200px)</option>
+              <option value="small">小さめ (長辺 1400px・共有向け)</option>
+            </select>
+          </label>
+          <label>PDF の用紙
+            <select id="opt-page">
+              <option value="fit" selected>画像に合わせる</option>
+              <option value="a4">A4</option>
+              <option value="letter">レター</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="opt-confirm"> 連続撮影でも 1 枚ごとに四隅を確認する</label>
+          <label class="check"><input type="checkbox" id="opt-hires" checked> 高解像度の静止画で撮影する (対応端末のみ)</label>
+        </div>
+      </details>
+
+      <details class="howto">
+        <summary>使い方</summary>
+        <ol>
+          <li>「1 枚撮影」か「連続撮影」を選んで「カメラで撮影」。書類が枠内に入ると<strong>緑の枠</strong>で検出されます。</li>
+          <li>シャッターを押すと、四隅の調整画面になります。<strong>● をドラッグ</strong>すると拡大鏡を見ながら角を合わせられます (辺の中央の ● で辺ごと移動)。</li>
+          <li>「補正する」で長方形に補正。くっきり / 元の色 / グレー / 白黒 を選び、必要なら回転します。</li>
+          <li>1 枚撮影は <b>JPG</b>、連続撮影は撮ったページをまとめて <b>PDF</b> で保存・共有できます。連続撮影ではページを後から開いて四隅を調整し直せます。</li>
+          <li>「自動」を ON にすると、書類が静止したときに自動でシャッターを切ります (ページをめくりながらの連続撮影に便利)。</li>
+        </ol>
+        <p class="note">画像は端末の外に送信されません。一度読み込めば機内モードでも動作します。</p>
+      </details>
+      <p class="note license">GPL-3.0-or-later · <a href="https://github.com/ykwyuta/document-scanner" target="_blank" rel="noopener">ソースコード</a></p>
+    </section>
+
+    <!-- カメラ -->
+    <section id="view-camera" class="view" hidden>
+      <div class="cam-top">
+        <button class="chip" data-go="home">✕ 閉じる</button>
+        <span id="cam-mode" class="mode-chip">1 枚撮影</span>
+        <span class="spacer"></span>
+        <button id="torch-btn" class="chip" hidden>🔦</button>
+        <button id="auto-btn" class="chip">自動: OFF</button>
+      </div>
+      <div class="cam-stage" id="cam-stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="cam-overlay"></canvas>
+        <div id="cam-placeholder" class="cam-placeholder">カメラを起動しています…</div>
+        <div id="cam-flash" class="cam-flash" hidden></div>
+        <div id="cam-hint" class="cam-hint">書類を枠に入れてください</div>
+      </div>
+      <div class="cam-bar">
+        <button id="cam-pages" class="cam-thumb" hidden><img id="cam-thumb-img" alt=""><span id="cam-count">0</span></button>
+        <button id="shutter" class="shutter" aria-label="撮影"><span></span></button>
+        <button id="cam-done" class="chip done" hidden>完了 ▶</button>
+      </div>
+    </section>
+
+    <!-- 四隅の調整 -->
+    <section id="view-edit" class="view" hidden>
+      <p class="hint" id="edit-hint">● をドラッグして書類の四隅に合わせてください (辺の中央の ● で辺ごと移動)</p>
+      <div class="edit-wrap" id="edit-wrap">
+        <div class="edit-stage" id="edit-stage">
+          <canvas id="edit-img"></canvas>
+          <canvas id="edit-overlay"></canvas>
+          <canvas id="loupe" class="loupe" hidden></canvas>
+        </div>
+      </div>
+      <div class="row tools">
+        <button id="edit-auto" class="chip">🔍 自動検出</button>
+        <button id="edit-full" class="chip">⬜ 画像全体</button>
+      </div>
+      <div class="row actions">
+        <button id="edit-cancel" class="big-btn">撮り直す</button>
+        <button id="edit-ok" class="big-btn primary">✓ 補正する</button>
+      </div>
+    </section>
+
+    <!-- 補正結果 (1 ページ) -->
+    <section id="view-result" class="view" hidden>
+      <div class="result-img-wrap"><img id="result-img" alt="補正結果"></div>
+      <p class="note center" id="result-info"></p>
+      <div class="seg filters" id="filters">
+        <button class="seg-btn" data-filter="color">くっきり</button>
+        <button class="seg-btn" data-filter="original">元の色</button>
+        <button class="seg-btn" data-filter="gray">グレー</button>
+        <button class="seg-btn" data-filter="bw">白黒</button>
+      </div>
+      <div class="row tools">
+        <button id="res-rot-l" class="chip">↺ 左に回転</button>
+        <button id="res-rot-r" class="chip">↻ 右に回転</button>
+        <button id="res-adjust" class="chip">✂️ 四隅を調整</button>
+      </div>
+      <div id="res-single" class="stack">
+        <button id="res-save-jpg" class="big-btn primary wide">💾 JPG を保存</button>
+        <button id="res-share" class="big-btn wide" hidden>📤 共有 / 写真に保存</button>
+        <button id="res-save-pdf" class="big-btn wide">📄 PDF で保存</button>
+        <button id="res-again" class="big-btn wide">📷 次を撮影</button>
+      </div>
+      <div id="res-multi" class="stack" hidden>
+        <button id="res-back-pages" class="big-btn primary wide">✓ ページ一覧へ</button>
+        <button id="res-continue" class="big-btn wide">📷 撮影を続ける</button>
+        <button id="res-delete" class="big-btn wide danger">🗑 このページを削除</button>
+      </div>
+    </section>
+
+    <!-- ページ一覧 (連続撮影) -->
+    <section id="view-pages" class="view" hidden>
+      <div class="pages-head">
+        <b id="pages-title">0 ページ</b>
+        <span class="spacer"></span>
+        <button id="pages-clear" class="chip">すべて削除</button>
+      </div>
+      <p class="note">ページをタップすると補正の変更・四隅の再調整ができます。</p>
+      <div id="pages-grid" class="pages-grid"></div>
+      <div class="card options">
+        <label>ファイル名
+          <input type="text" id="pdf-name" placeholder="scan">
+        </label>
+      </div>
+      <div class="stack">
+        <button id="pages-save" class="big-btn primary wide">📄 PDF を保存</button>
+        <button id="pages-share" class="big-btn wide" hidden>📤 PDF を共有</button>
+        <button id="pages-camera" class="big-btn wide">📷 撮影を続ける</button>
+      </div>
+      <button class="back-btn" data-go="home">← ホームへ</button>
+    </section>
+  </main>
+
+  <div id="busy" class="busy" hidden><div class="spinner"></div><span id="busy-text">処理中…</span></div>
+  <div id="toast" class="toast" hidden></div>
+  <canvas id="work-canvas" hidden></canvas>
+  <canvas id="cap-canvas" hidden></canvas>
+
+  <script type="module" src="main.js?v=__BUILD_ID__"></script>
+</body>
+</html>
