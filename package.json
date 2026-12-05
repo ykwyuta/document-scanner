@@ -1,0 +1,15 @@
+{
+  "name": "document-scanner",
+  "private": true,
+  "description": "Document Scanner の WebAssembly 版を Cloudflare にデプロイするための設定",
+  "scripts": {
+    "build": "bash scripts/build-web.sh",
+    "dev": "npm run build && wrangler dev",
+    "preview": "npm run build && wrangler dev --remote",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "license": "GPL-3.0-or-later"
+}

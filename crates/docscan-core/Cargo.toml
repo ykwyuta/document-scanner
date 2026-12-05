@@ -1,0 +1,13 @@
+[package]
+name = "docscan-core"
+description = "Document Scanner のコア (書類の矩形検出・射影補正・画質補正・JPEG/PDF 生成)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
+miniz_oxide = "0.9.1"
+
+[dev-dependencies]
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }

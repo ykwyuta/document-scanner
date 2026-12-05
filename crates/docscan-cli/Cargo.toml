@@ -1,0 +1,15 @@
+[package]
+name = "docscan-cli"
+description = "Document Scanner のコマンドライン版 (画像ファイルの矩形補正・JPEG/PDF 出力)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "docscan"
+path = "src/main.rs"
+
+[dependencies]
+docscan-core = { path = "../docscan-core" }
+clap = { version = "4.5", features = ["derive"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }

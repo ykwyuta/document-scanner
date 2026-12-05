@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["crates/docscan-core", "crates/docscan-web", "crates/docscan-cli"]
+default-members = ["crates/docscan-core", "crates/docscan-web", "crates/docscan-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+# 開発時も画像処理を実用速度で動かす
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 2
