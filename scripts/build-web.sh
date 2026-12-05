@@ -59,7 +59,9 @@ if command -v wasm-opt >/dev/null; then
     "$OUT/pkg/docscan_web_bg.wasm" -o "$OUT/pkg/docscan_web_bg.wasm"
 fi
 
-cp web/index.html web/main.js web/style.css web/sw.js web/manifest.webmanifest web/icon.svg web/_headers "$OUT/"
+cp web/index.html web/main.js web/style.css web/sw.js web/manifest.webmanifest web/_headers "$OUT/"
+# アプリアイコン (SVG が元データ。PNG は Android / iOS のホーム画面用)
+cp web/icon*.svg web/icon*.png web/apple-touch-icon.png web/favicon-32.png "$OUT/"
 
 BUILD_ID=$( (git rev-parse --short HEAD 2>/dev/null || echo dev) )-$(date +%s)
 sed -i.bak "s/__BUILD_ID__/$BUILD_ID/g" "$OUT/index.html" "$OUT/main.js" "$OUT/sw.js"

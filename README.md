@@ -116,17 +116,40 @@ Rust (rustup)・`wasm32-unknown-unknown` ターゲット・`wasm-bindgen-cli` (C
 
 ### Cloudflare へのデプロイ (wrangler)
 
+qrcode-enhanced と同じく、Cloudflare Workers の静的アセット配信 (`wrangler.jsonc` の `assets.directory = ./dist`) で公開します。
+Worker のスクリプトは無く、`dist/` の HTML / CSS / JS / wasm / アイコンをそのまま配信します。
+
+**手元から公開する場合**
+
 ```bash
 npm install
 npx wrangler login
 npm run deploy       # ビルド後 wrangler deploy (dist/ を静的アセットとして公開)
 ```
 
-Cloudflare ダッシュボードの Git 連携 (Workers Builds) を使う場合は、
-ビルドコマンド `npm run build`、デプロイコマンド `npx wrangler deploy` を設定してください。
+**Git 連携 (Workers Builds) で自動公開する場合**
+
+1. Cloudflare ダッシュボード → Workers & Pages → 作成 → 「Git リポジトリをインポート」で `document-scanner` を選ぶ
+2. ビルドコマンド `npm run build`、デプロイコマンド `npx wrangler deploy` を設定 (Worker 名は `wrangler.jsonc` の `document-scanner`)
+3. 本番ブランチ (`master`) に push するたびにビルド・公開されます
+
+ビルド環境に Rust が無くても `scripts/build-web.sh` が rustup・wasm32 ターゲット・wasm-bindgen-cli を自動で導入します。
 
 ローカル確認は `npm run dev` (wrangler dev)。カメラは HTTPS か `localhost` でのみ動作します。
 `web/_headers` でキャッシュ・CSP・`Permissions-Policy: camera=(self)` を設定しています。
+
+### アプリアイコン
+
+`web/icon.svg` が元データです (斜めに写った書類と、補正のための四隅のハンドル)。
+
+| ファイル | 用途 |
+|---|---|
+| `icon.svg` / `icon-192.png` / `icon-512.png` | PWA (ホーム画面に追加) の通常アイコン・ファビコン |
+| `icon-maskable.svg` / `icon-maskable-512.png` | Android のアダプティブアイコン (背景を全面に塗り、絵柄を中央 80% の安全領域に収めたもの) |
+| `apple-touch-icon.png` (180×180) | iOS の「ホーム画面に追加」(iOS は SVG を使えないため PNG) |
+| `favicon-32.png` | SVG ファビコン非対応ブラウザ向け |
+
+PNG は SVG から書き出したものです (SVG を変えたら PNG も作り直してください)。
 
 ### 撮影の解像度
 
