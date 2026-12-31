@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- web/icon-maskable.svg と同じ絵柄。512 の座標を、見える範囲 (中央 72dp) に合わせる -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <!-- 絵柄の中心 (264, 254) を中央に置いて 0.76 倍 -->
+    <group
+        android:scaleX="0.76"
+        android:scaleY="0.76"
+        android:translateX="183.36"
+        android:translateY="190.96">
+        <path android:pathData="M156,116L386,144L416,416L124,396Z" android:fillColor="#73020617" />
+        <path android:pathData="M150,104L380,132L410,404L118,384Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="118"
+                    android:startY="104"
+                    android:endX="410"
+                    android:endY="404"
+                    android:startColor="#FFFFFF"
+                    android:endColor="#DBE3EE" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M184,172L262,181" android:strokeColor="#2563EB" android:strokeWidth="20" android:strokeLineCap="round" />
+        <path android:pathData="M180,222L350,242" android:strokeColor="#64748B" android:strokeWidth="15" android:strokeLineCap="round" />
+        <path android:pathData="M176,266L344,286" android:strokeColor="#64748B" android:strokeWidth="15" android:strokeLineCap="round" />
+        <path android:pathData="M172,310L338,330" android:strokeColor="#64748B" android:strokeWidth="15" android:strokeLineCap="round" />
+        <path android:pathData="M169,352L270,362" android:strokeColor="#64748B" android:strokeWidth="15" android:strokeLineCap="round" />
+        <path android:pathData="M150,104L380,132L410,404L118,384Z" android:strokeColor="#22C55E" android:strokeWidth="14" android:strokeLineJoin="round" />
+        <path android:pathData="M122,104a28,28 0 1,0 56,0a28,28 0 1,0 -56,0z" android:fillColor="#22C55E" android:strokeColor="#FFFFFF" android:strokeWidth="9" />
+        <path android:pathData="M352,132a28,28 0 1,0 56,0a28,28 0 1,0 -56,0z" android:fillColor="#22C55E" android:strokeColor="#FFFFFF" android:strokeWidth="9" />
+        <path android:pathData="M382,404a28,28 0 1,0 56,0a28,28 0 1,0 -56,0z" android:fillColor="#22C55E" android:strokeColor="#FFFFFF" android:strokeWidth="9" />
+        <path android:pathData="M90,384a28,28 0 1,0 56,0a28,28 0 1,0 -56,0z" android:fillColor="#22C55E" android:strokeColor="#FFFFFF" android:strokeWidth="9" />
+    </group>
+</vector>

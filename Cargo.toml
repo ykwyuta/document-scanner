@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/docscan-core", "crates/docscan-web", "crates/docscan-cli"]
+members = ["crates/docscan-core", "crates/docscan-web", "crates/docscan-cli", "crates/docscan-android"]
 default-members = ["crates/docscan-core", "crates/docscan-web", "crates/docscan-cli"]
 
 [workspace.package]
