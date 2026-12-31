@@ -1,0 +1,13 @@
+[package]
+name = "docscan-android"
+description = "Document Scanner - Android ネイティブアプリ (android/) から docscan-core を呼ぶ JNI ブリッジ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+docscan-core = { path = "../docscan-core" }
+jni = "0.21.1"

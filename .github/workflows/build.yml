@@ -1,4 +1,4 @@
-name: Build (core tests / Web / Linux CLI)
+name: Build (core tests / Web / Android / Linux CLI)
 
 on:
   push:
@@ -48,6 +48,51 @@ jobs:
         with:
           name: docscan-web-dist
           path: dist
+
+  # ---- Android ネイティブアプリ ----
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-linux-android,x86_64-linux-android -c clippy
+          rustup default stable
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: android-${{ hashFiles('Cargo.lock') }}
+          restore-keys: android-
+
+      - name: Install SDK / NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;28.2.13676358"
+
+      - name: Test / Clippy (bridge)
+        run: |
+          cargo test -p docscan-android
+          cargo clippy -p docscan-android --target aarch64-linux-android -- -D warnings
+
+      - name: Build, test, lint
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docscan-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
 
   # ---- Linux CLI (静的リンク) ----
   linux-cli:

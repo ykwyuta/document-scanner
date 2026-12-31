@@ -10,6 +10,7 @@
 - **四隅は人が調整できる**: 自動検出した四隅を、拡大鏡を見ながらドラッグで微調整 (辺ごとの移動も可)。
   連続撮影のページも後から開いて四隅・補正・回転をやり直せる
 - 画像は端末の外に送信されません (すべて端末内の WebAssembly で処理)
+- **Android ネイティブアプリ** — 同じ Rust コアを JNI で呼ぶ Kotlin (Jetpack Compose + CameraX) 版
 - **Linux 向け CLI** — 撮影済みの画像ファイルを補正して JPG / PDF に
 
 ## 使い方 (スマートフォン)
@@ -94,13 +95,15 @@ crates/
   docscan-core/   コア (検出・精密化・射影補正・フィルタ・JPEG/PDF)  ※ プラットフォーム非依存
   docscan-web/    WebAssembly フロントエンド (wasm-bindgen, web-sys)
   docscan-cli/    コマンドライン版 (clap)
+  docscan-android/ Android 版の JNI ブリッジ (jni)
+android/          Android ネイティブアプリ (Kotlin, Jetpack Compose, CameraX)
 web/              静的サイトの HTML/CSS 骨組み・PWA マニフェスト・Service Worker
 scripts/          ビルドスクリプト
 wrangler.jsonc    Cloudflare (Workers 静的アセット) 設定
 ```
 
 使用している主なクレート (すべて Pure Rust): `image` (JPEG エンコード、CLI では画像の読み込み), `miniz_oxide` (Deflate),
-`wasm-bindgen`, `web-sys`, `clap`。検出・補正・フィルタ・PDF は自前実装です。
+`wasm-bindgen`, `web-sys`, `clap`, `jni`。検出・補正・フィルタ・PDF は自前実装です。
 
 ## WebAssembly 版
 
@@ -158,6 +161,39 @@ PNG は SVG から書き出したものです (SVG を変えたら PNG も作り
 - 無い端末 (iOS の Safari など) では、プレビューを最大 3840×2160 で要求し、そのフレームを使います
 - 読み込む画像は長辺 4000px までに縮小してから処理します (メモリ節約)
 
+## Android ネイティブアプリ版
+
+`android/` は、画面・カメラ・保存を Kotlin (Jetpack Compose + CameraX) で作り、画像処理を `docscan-core` にそのまま任せる
+ネイティブアプリです (WebView は使っていません)。画面の流れ・フィルタ・画質・自動シャッターの規則は Web 版と同じです。
+
+```
+Kotlin (android/)  ─ JNI ─  docscan-android (crates/)  ─  docscan-core (Web 版・CLI 版と共通)
+```
+
+Web 版との違い:
+
+- シャッターは常に静止画で撮影します (既定はカメラの最大解像度、設定で約 1920×1440 に変更可)
+- JPG は「写真」(`Pictures/DocumentScanner`)、PDF は「ダウンロード」(`Download/DocumentScanner`) に保存し、共有シートにも送れます
+- 連続撮影のページはアプリ専用領域に保存されるので、アプリを閉じても続きから使えます (「すべて削除」で消えます)
+- 必要な権限はカメラだけです。通信 (`INTERNET`) の権限は持っていません
+
+対応: Android 10 (API 29) 以上、arm64-v8a / x86_64。
+
+### ビルド
+
+JDK 17 以上、Android SDK (Platform 36)、NDK 28.2.13676358、Rust が必要です。Rust のライブラリは Gradle が `cargo` を呼んでビルドします。
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cd android
+./gradlew installDebug        # ビルドして、つないだ端末にインストール
+./gradlew assembleRelease     # 配布用 (未署名。apksigner などで署名してください)
+./gradlew testDebugUnitTest lintDebug
+```
+
+APK は `android/app/build/outputs/apk/` にできます。GitHub Actions も debug 版の APK をビルドします (成果物 `docscan-android-debug`)。
+アイコンは `web/icon-maskable.svg` と同じ絵柄の Vector Drawable です。
+
 ## CLI 版
 
 ```bash
@@ -178,6 +214,7 @@ GitHub Actions が x86_64 / aarch64 の静的バイナリ (musl) をビルドし
 
 ```bash
 cargo test -p docscan-core --release
+cargo test -p docscan-android                                          # Android 版のブリッジ (JNI 以外の処理)
 cargo test -p docscan-core --release stress -- --ignored --nocapture   # ランダムな合成シーンでの検出率と誤差
 ```
 
